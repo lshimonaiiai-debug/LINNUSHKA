@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Picsum Gallery</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#0b1020;
+--card:#151c31;
+--text:#fff;
+--muted:#b8bfd6;
+--primary:#5b7cff;
+--glass:rgba(255,255,255,.08);
+}
+
+.light{
+--bg:#f5f7fb;
+--card:#ffffff;
+--text:#111827;
+--muted:#6b7280;
+--primary:#4f46e5;
+--glass:rgba(255,255,255,.7);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+html{
+scroll-behavior:smooth;
+}
+
+body{
+font-family:'Heebo',sans-serif;
+background:var(--bg);
+color:var(--text);
+transition:.3s;
+overflow-x:hidden;
+}
+
+.hero{
+height:100vh;
+position:relative;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+overflow:hidden;
+}
+
+.hero img{
+position:absolute;
+width:100%;
+height:100%;
+object-fit:cover;
+filter:brightness(.35);
+}
+
+.hero::after{
+content:"";
+position:absolute;
+inset:0;
+background:
+radial-gradient(circle at top right,
+rgba(91,124,255,.45),
+transparent 40%);
+}
+
+.hero-content{
+position:relative;
+z-index:2;
+max-width:900px;
+padding:20px;
+}
+
+.hero h1{
+font-size:clamp(3rem,8vw,6rem);
+font-weight:800;
+margin-bottom:20px;
+}
+
+.hero p{
+font-size:1.2rem;
+color:#ddd;
+margin-bottom:30px;
+}
+
+.btn{
+padding:14px 28px;
+border:none;
+border-radius:14px;
+cursor:pointer;
+font-size:1rem;
+background:var(--primary);
+color:white;
+margin:5px;
+}
+
+.glass{
+background:var(--glass);
+backdrop-filter:blur(14px);
+border:1px solid rgba(255,255,255,.1);
+}
+
+.topbar{
+position:fixed;
+top:15px;
+left:50%;
+transform:translateX(-50%);
+z-index:999;
+padding:12px 20px;
+border-radius:20px;
+display:flex;
+gap:10px;
+align-items:center;
+}
+
+.topbar input{
+padding:10px;
+border:none;
+border-radius:10px;
+width:250px;
+}
+
+.stats{
+width:min(1200px,92%);
+margin:-60px auto 80px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+position:relative;
+z-index:5;
+}
+
+.stat{
+padding:25px;
+border-radius:20px;
+text-align:center;
+}
+
+.stat h2{
+color:var(--primary);
+font-size:2rem;
+}
+
+.gallery{
+width:min(1400px,95%);
+margin:auto;
+columns:4 280px;
+column-gap:18px;
+padding-bottom:80px;
+}
+
+.card{
+break-inside:avoid;
+margin-bottom:18px;
+border-radius:20px;
+overflow:hidden;
+background:var(--card);
+position:relative;
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+.card img{
+width:100%;
+display:block;
+}
+
+.info{
+padding:15px;
+}
+
+.author{
+font-weight:700;
+}
+
+.actions{
+display:flex;
+justify-content:space-between;
+margin-top:10px;
+}
+
+.icon-btn{
+background:none;
+border:none;
+cursor:pointer;
+font-size:1.2rem;
+color:var(--text);
+}
+
+.favorite{
+color:#ff4d6d;
+}
+
+.loader{
+text-align:center;
+padding:40px;
+font-size:1.2rem;
+color:var(--muted);
+}
+
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.9);
+display:none;
+align-items:center;
+justify-content:center;
+z-index:5000;
+}
+
+.modal img{
+max-width:90%;
+max-height:90%;
+border-radius:20px;
+}
+
+.close{
+position:absolute;
+top:20px;
+right:30px;
+font-size:40px;
+cursor:pointer;
+color:white;
+}
+
+footer{
+padding:40px;
+text-align:center;
+color:var(--muted);
+}
+
+@media(max-width:768px){
+.topbar{
+width:95%;
+}
+
+.topbar input{
+width:100%;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar glass">
+<input id="search" placeholder="חפש צלם...">
+<button class="btn" onclick="toggleTheme()">🌓</button>
+</div>
+
+<section class="hero">
+<img src="https://picsum.photos/1920/1080?random=999">
+<div class="hero-content">
+<h1>Ultimate Picsum</h1>
+<p>
+גלריה מודרנית עם חיפוש, מועדפים,
+Infinite Scroll ותצוגה מלאה.
+</p>
+<button class="btn" onclick="window.scrollTo(0,window.innerHeight)">
+גלה תמונות
+</button>
+</div>
+</section>
+
+<section class="stats">
+<div class="stat glass">
+<h2 id="photosCount">0</h2>
+<p>תמונות</p>
+</div>
+
+<div class="stat glass">
+<h2 id="favCount">0</h2>
+<p>מועדפים</p>
+</div>
+
+<div class="stat glass">
+<h2 id="authorsCount">0</h2>
+<p>צלמים</p>
+</div>
+</section>
+
+<div id="gallery" class="gallery"></div>
+
+<div id="loader" class="loader">
+טוען תמונות...
+</div>
+
+<footer>
+Created with Picsum API ❤️
+</footer>
+
+<div class="modal" id="modal">
+<span class="close" onclick="closeModal()">&times;</span>
+<img id="modalImg">
+</div>
+
+<script>
+
+let page = 1;
+let photosLoaded = 0;
+let authors = new Set();
+
+const gallery = document.getElementById('gallery');
+const loader = document.getElementById('loader');
+
+const favorites =
+JSON.parse(localStorage.getItem('favorites')) || [];
+
+function saveFavorites(){
+localStorage.setItem(
+'favorites',
+JSON.stringify(favorites)
+);
+updateStats();
+}
+
+function updateStats(){
+
+document.getElementById('photosCount')
+.textContent = photosLoaded;
+
+document.getElementById('favCount')
+.textContent = favorites.length;
+
+document.getElementById('authorsCount')
+.textContent = authors.size;
+}
+
+async function loadPhotos(){
+
+const res =
+await fetch(
+`https://picsum.photos/v2/list?page=${page}&limit=12`
+);
+
+const data = await res.json();
+
+data.forEach(photo=>{
+
+authors.add(photo.author);
+
+const card = document.createElement('div');
+card.className='card';
+
+const isFav =
+favorites.includes(photo.id);
+
+card.innerHTML=`
+<img
+src="https://picsum.photos/id/${photo.id}/600/800"
+onclick="openModal(this.src)"
+loading="lazy">
+
+<div class="info">
+
+<div class="author">
+📷 ${photo.author}
+</div>
+
+<div class="actions">
+
+<button
+class="icon-btn ${isFav ? 'favorite':''}"
+onclick="toggleFavorite('${photo.id}',this)">
+❤
+</button>
+
+<a
+href="${photo.download_url}"
+target="_blank"
+class="icon-btn"
+style="text-decoration:none">
+⬇
+</a>
+
+</div>
+
+</div>
+`;
+
+gallery.appendChild(card);
+
+});
+
+photosLoaded += data.length;
+page++;
+
+updateStats();
+}
+
+function toggleFavorite(id,btn){
+
+const index =
+favorites.indexOf(id);
+
+if(index > -1){
+
+favorites.splice(index,1);
+btn.classList.remove('favorite');
+
+}else{
+
+favorites.push(id);
+btn.classList.add('favorite');
+}
+
+saveFavorites();
+}
+
+function openModal(src){
+document.getElementById('modal').style.display='flex';
+document.getElementById('modalImg').src=src;
+}
+
+function closeModal(){
+document.getElementById('modal').style.display='none';
+}
+
+function toggleTheme(){
+
+document.body.classList.toggle('light');
+
+localStorage.setItem(
+'theme',
+document.body.classList.contains('light')
+);
+}
+
+if(localStorage.getItem('theme') === 'true'){
+document.body.classList.add('light');
+}
+
+window.addEventListener('scroll',()=>{
+
+if(
+window.innerHeight + window.scrollY
+>= document.body.offsetHeight - 1000
+){
+loadPhotos();
+}
+});
+
+document
+.getElementById('search')
+.addEventListener('input',e=>{
+
+const text =
+e.target.value.toLowerCase();
+
+document
+.querySelectorAll('.card')
+.forEach(card=>{
+
+const author =
+card.querySelector('.author')
+.textContent.toLowerCase();
+
+card.style.display =
+author.includes(text)
+? 'block'
+: 'none';
+
+});
+});
+
+loadPhotos();
+
+</script>
+
+</body>
+</html>
+</body>
+</html>
